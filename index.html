@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vanshika Juyal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Playfair+Display:ital,wght@0,700;1,600&family=Special+Elite&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a young marketer's portfolio, played like an animated slide deck
+   IDEA a printed retro lookbook: wine-and-cream pages with props (lanyard ID, handbag, typewriter, phone)
+   PICTURE one illustrated prop per slide that animates in; elements build in sequence like a reel
+   COLOUR wine #5c0a1c ground, cream #fff4e8 paper, blush #f4c6d0, white; one fixed palette in both themes
+   TYPE Pinyon Script display + Playfair Display italic accents + DM Sans text + Special Elite for typed paper
+   LAYOUT each section is a full-screen slide; laptop: words left, prop right; phone: title, prop, text stacked */
+:root{color-scheme:dark;--wine:#5c0a1c;--wine2:#7a1129;--cream:#fff4e8;--blush:#f4c6d0;--ink:#2b0710;--gold:#f2c46d;--hot:#e0337a}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;overflow:hidden}
+.deck{position:fixed;inset:0;overflow:hidden}
+body{margin:0;height:100%;overflow:hidden;background:var(--wine);color:var(--cream);font:16.5px/1.6 "DM Sans",system-ui,sans-serif}
+h1,h2{margin:0;font-family:"Pinyon Script",cursive;font-weight:400;line-height:1.25;text-wrap:balance;padding:.06em 0 .02em}
+.script+h1,.script+h2{margin-top:.08em}h3{margin:0;font-family:"Playfair Display",Georgia,serif;font-weight:700;line-height:1.1}
+p{margin:0 0 12px;max-width:60ch}
+.slide{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:clamp(44px,6vw,80px) max(6vw,18px) 96px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateX(48px);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s linear .7s}
+.slide.cur{opacity:1;visibility:visible;transform:none;transition:opacity .55s ease .1s,transform .7s cubic-bezier(.2,.8,.2,1) .1s,visibility 0s}
+.slide.past{transform:translateX(-48px)}
+.slide>.in{margin:auto}
+
+.in{max-width:1180px;width:100%;margin:0 auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:center}
+.wine{background:var(--wine);color:var(--cream)}
+.paper{background:var(--cream);color:var(--ink)}
+.stripes{background:repeating-linear-gradient(90deg,var(--wine) 0 70px,var(--cream) 70px 140px)}
+.script{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(22px,2.6vw,32px);line-height:1.1;color:var(--blush)}
+.paper .script{color:var(--wine2)}
+.h{font-size:clamp(56px,7.6vw,104px)}
+.lead{font-size:clamp(17px,1.6vw,19px)}
+.stars i{position:absolute;color:var(--blush);font-style:normal;animation:tw 3s ease-in-out infinite}
+.stars i:before{content:"✦"}
+.segs{position:fixed;top:8px;left:max(3vw,12px);right:max(3vw,12px);display:flex;gap:6px;z-index:40}
+.segs button{flex:1;height:18px;border:0;padding:0;background:none;cursor:pointer;display:flex;align-items:center}
+.segs span{display:block;width:100%;height:4px;border-radius:2px;background:var(--segbg,rgba(244,198,208,.3));overflow:hidden}
+.segs i{display:block;height:100%;background:var(--segfg,var(--blush));transform-origin:left;transform:scaleX(0)}
+.segs .done i,.segs .now i{transform:scaleX(1)}
+.playing .segs .now i{animation:fill var(--dur,6s) linear both}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+body.lt{--segbg:rgba(92,10,28,.18);--segfg:var(--wine)}
+.ctrl{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:6px;background:rgba(43,7,16,.88);padding:6px;border-radius:999px;box-shadow:0 6px 0 -2px rgba(0,0,0,.18)}
+.ctrl .nv{width:44px;height:44px;border-radius:50%;border:0;background:var(--wine2);color:var(--cream);display:grid;place-items:center;cursor:pointer}
+.ctrl .nv svg{width:18px;height:18px}
+.ctrl .nv:disabled{opacity:.35;cursor:default}
+.ctrl .ct{min-width:3.4em;text-align:center;font-weight:700;font-size:14px;color:var(--blush);font-variant-numeric:tabular-nums}
+.ctrl button:focus-visible,.segs button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.play{min-height:44px;padding:0 18px 0 14px;border-radius:999px;border:0;background:var(--cream);color:var(--wine);font:700 15px "DM Sans";display:inline-flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}
+.play:focus-visible,.bar a:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.play svg{width:16px;height:16px}
+.cover h1{font-size:clamp(88px,14vw,200px);color:#fff;line-height:1.15;margin-bottom:.12em}
+.cover .script{font-size:clamp(24px,3vw,36px)}
+.cover .who{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:22px}
+.tag{display:inline-block;background:var(--blush);color:var(--wine);font-weight:700;padding:6px 14px;border-radius:999px;font-size:15px}
+.tag.dark{background:var(--wine);color:var(--cream)}
+.open{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--blush);color:var(--cream);font-weight:700;padding:6px 14px;border-radius:999px;font-size:15px}
+.open:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold);animation:bl 1.4s infinite}
+.deco{position:absolute;pointer-events:none}.dstar{animation:twirl 6s ease-in-out infinite}.dbtn{animation:bob 4s ease-in-out infinite}.ging{background:repeating-linear-gradient(0deg,rgba(255,170,200,.6) 0 10px,transparent 10px 20px),repeating-linear-gradient(90deg,rgba(170,200,255,.55) 0 10px,rgba(255,240,160,.55) 10px 20px)}
+@keyframes twirl{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(14deg) scale(1.12)}}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.hint{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);font-size:14px;color:var(--blush);display:flex;flex-direction:column;align-items:center;gap:4px}
+.hint i{width:2px;height:28px;background:var(--blush);animation:hint 1.8s ease-in-out infinite;transform-origin:top}
+.lan{position:relative;height:min(560px,70svh);display:flex;justify-content:center}
+.lan svg{height:100%;width:auto;max-width:100%;overflow:visible}
+.swing{transform-origin:50% 0;transform-box:view-box}
+.bag{position:relative;height:min(50svh,440px);width:100%;margin-top:10px}
+.bag svg.ln{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bag .b{position:absolute;left:50%;top:52%;height:62%;width:auto;translate:-50% -50%}
+.sk{position:absolute;translate:-50% -50%;background:var(--cream);color:var(--wine);font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.sklist{display:none;flex-wrap:wrap;gap:8px;margin-top:18px}
+.sklist span{background:var(--cream);color:var(--wine);font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tools span{border:2px solid var(--blush);color:var(--cream);font-size:14px;font-weight:500;padding:4px 12px;border-radius:999px}
+.tw{position:relative;max-width:440px;margin:0 auto;width:100%}
+.sheet{background:#fff;color:var(--ink);font-family:"Special Elite",monospace;font-size:15px;line-height:1.55;padding:18px 20px;width:78%;margin:0 auto -8%;min-height:190px;box-shadow:0 8px 0 rgba(0,0,0,.15);position:relative;z-index:1}
+.sheet b{font-weight:400;font-size:20px;color:var(--wine2)}
+.caret{display:inline-block;width:8px;height:16px;background:var(--wine2);vertical-align:-2px;animation:bl 1s steps(1) infinite}
+.jobs{display:grid;gap:22px}
+.job{position:relative;background:#fff;color:var(--ink);border-radius:6px;padding:16px 22px 14px;box-shadow:0 10px 0 -4px rgba(120,20,60,.16)}.job .ging{position:absolute;top:-11px;left:20px;width:96px;height:22px;transform:rotate(-4deg)}
+.job .when{display:inline-block;background:var(--wine);color:var(--cream);font-weight:700;font-size:13px;padding:3px 12px;border-radius:999px;white-space:nowrap}
+.job h3{font-size:clamp(20px,2vw,24px);color:var(--wine);margin:8px 0 2px}
+.job .org{font-weight:700;color:var(--wine2);margin-bottom:8px}
+.job ul{margin:0;padding-left:20px}
+.job li{margin:3px 0;font-size:15.5px}
+.extra{background:#ffe0e8;color:var(--wine);font-weight:700;padding:0 6px;border-radius:5px}
+.brands{display:grid;gap:12px;max-width:520px}
+.brand{display:flex;align-items:center;gap:14px;background:var(--cream);color:var(--wine);border-radius:999px;padding:10px 22px 10px 10px;font-weight:700;font-size:clamp(16px,1.6vw,19px)}
+.brand span{flex:none;width:36px;height:36px;border-radius:50%;background:var(--wine);color:var(--cream);display:grid;place-items:center;font-family:"Playfair Display",serif;font-size:15px}
+.brand em{font-style:normal;font-weight:500;color:var(--wine2);font-size:14px;margin-left:auto;text-align:right}
+.phone-wrap{display:flex;justify-content:center;gap:clamp(12px,2.4vw,32px);margin-top:34px;flex-wrap:wrap}
+.ph{width:clamp(130px,min(18vw,22svh),220px);aspect-ratio:9/18.5;background:#2b0710;border-radius:34px;padding:9px;box-shadow:0 14px 0 -4px rgba(0,0,0,.25)}
+.scr{height:100%;border-radius:26px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.scr .nt{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:34%;height:16px;border-radius:10px;background:#2b0710}
+.bub{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#b9a0b8 25%,#5d4660 70%);opacity:.75;animation:bubf 6s ease-in-out infinite}
+@keyframes bubf{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.cap{text-align:center;margin:14px auto 0;font-weight:700;background:var(--wine);border-radius:14px;padding:6px 14px;width:fit-content}
+.cap small{display:block;font-weight:400;color:var(--blush);font-size:14px}
+.edu .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.card{background:#fff;border-radius:16px;padding:22px;color:var(--ink)}
+.card h3{font-size:22px;color:var(--wine);margin-bottom:6px}
+.card .m{color:#7a4452;font-size:15px}
+.langs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.lg{background:var(--wine);color:var(--cream);border-radius:16px;padding:16px;text-align:center}
+.lg b{font-family:"Playfair Display",serif;font-size:22px;font-weight:400;display:block}
+.lg .dots{display:flex;justify-content:center;gap:5px;margin:8px 0 4px}
+.lg .dots i{width:10px;height:10px;border-radius:50%;background:var(--blush)}
+.lg .dots i.e{background:rgba(244,198,208,.25)}
+.lg small{color:var(--blush);font-size:14px}
+.end{text-align:center}
+.end h2{font-size:clamp(84px,12vw,170px);color:#fff;line-height:1.2;margin-bottom:.1em}
+.end .mail{display:inline-block;margin-top:18px;font-size:clamp(20px,3vw,30px);font-weight:700;color:var(--cream);overflow-wrap:anywhere}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;background:var(--cream);color:var(--wine)}
+
+.mcd .lap{position:relative;width:100%;max-width:560px;margin:0 auto}
+.lap .scrn{background:#3b2a20;border-radius:16px 16px 0 0;padding:12px;aspect-ratio:16/10.4}
+.lap .app{height:100%;border-radius:6px;background:#f7f1ea;color:#2f2219;overflow:hidden;display:flex;flex-direction:column;font-size:12px}
+.lap .base{height:16px;background:#d9c7b8;border-radius:0 0 18px 18px;margin:0 -5%;position:relative}
+.lap .base:after{content:"";position:absolute;left:42%;right:42%;top:0;height:6px;background:#b9a493;border-radius:0 0 8px 8px}
+.app .top{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#5b3a29;color:#f7f1ea;font-weight:700}
+.app .top i{font-style:normal;font-weight:500;color:#9ed8d2;font-size:11px}
+.app .body{padding:12px;display:grid;gap:10px;flex:1}
+.srch{display:flex;gap:8px}
+.srch div{flex:1;background:#fff;border:1.5px solid #1f7a74;border-radius:8px;padding:7px 10px;font-weight:600;min-height:32px}
+.srch b{background:#1f7a74;color:#fff;border-radius:8px;padding:7px 12px;font-weight:700;white-space:nowrap}
+.rep{background:#fff;border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;box-shadow:0 2px 0 #e7dccf}
+.rep .nm{font-weight:700;font-size:13px}
+.rep .vd{background:#fde2d6;color:#8a2c0b;font-weight:700;border-radius:999px;padding:3px 10px;font-size:11px;white-space:nowrap}
+.rep .bars{grid-column:1/-1;display:grid;gap:5px}
+.rep .row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:11px;color:#5a4636}
+.rep .tr{height:7px;border-radius:4px;background:#efe6dc;overflow:hidden}
+.rep .tr i{display:block;height:100%;background:#1f7a74;border-radius:4px}
+.rep .tr i.lo{background:#c4562b}
+.rep .pdf{grid-column:1/-1;justify-self:start;border:1.5px solid #5b3a29;color:#5b3a29;border-radius:8px;padding:4px 10px;font-weight:700;font-size:11px}
+.slide.on .rep .tr i{animation:grow 1.2s ease-out both;animation-delay:1.8s}
+@keyframes grow{from{width:0}}
+.frs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin-top:6px}
+.fr{display:flex;gap:10px;align-items:flex-start}
+.fr .fi{flex:none;width:36px;height:36px;border-radius:10px;background:var(--wine);color:var(--cream);display:grid;place-items:center}
+.fr .fi svg{width:19px;height:19px}
+.fr b{display:block;color:var(--wine);font-size:15px;line-height:1.3}
+.fr small{display:block;font-size:14px;color:#5a2030;line-height:1.35}
+@media (max-width:480px){.frs{grid-template-columns:minmax(0,1fr)}}
+.fx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:30px}
+.ft{background:#fff;color:var(--ink);border-radius:16px;padding:18px 18px 16px}
+.ft .ic{width:44px;height:44px;border-radius:12px;background:#f3e3e7;color:var(--wine);display:grid;place-items:center;margin-bottom:10px}
+.ft .ic svg{width:24px;height:24px}
+.ft h3{font-size:18px;color:var(--wine);margin-bottom:4px}
+.ft p{font-size:14.5px;margin:0;color:#5a2a40;line-height:1.5}
+.ft.wide{grid-column:span 2;background:var(--blush)}
+.sample{font-size:13px;color:#7a4452;margin-top:10px;text-align:center}
+@media (max-width:900px){.fx{grid-template-columns:repeat(2,minmax(0,1fr))}.ft.wide{grid-column:span 2}}
+@media (max-width:480px){.fx{grid-template-columns:minmax(0,1fr)}.ft.wide{grid-column:auto}}
+.js .slide [data-a]{opacity:0}
+.slide.on [data-a]{animation:var(--k,up) .9s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:calc(var(--d,0) * 130ms)}
+
+[data-a=pop]{--k:pop}[data-a=left]{--k:left}[data-a=right]{--k:right}[data-a=drop]{--k:drop}[data-a=swing]{--k:swing}
+.slide.on [data-a=swing]{animation-duration:2.4s;animation-timing-function:ease-out}
+.js .ln path{stroke-dasharray:100;stroke-dashoffset:100}
+.slide.on .ln path{animation:draw .8s ease-out both;animation-delay:calc(var(--d,0) * 140ms)}
+@keyframes up{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+@keyframes left{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+@keyframes right{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:none}}
+@keyframes drop{from{opacity:0;transform:translateY(-80px) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes swing{0%{opacity:0;transform:translateY(-60%) rotate(-28deg)}20%{opacity:1;transform:rotate(18deg)}40%{transform:rotate(-10deg)}60%{transform:rotate(5deg)}80%{transform:rotate(-2deg)}100%{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes bl{50%{opacity:.2}}
+@keyframes hint{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(0);transform-origin:bottom}}
+@media (max-width:760px){
+.cover .dbtn,.hint{display:none}
+.two{grid-template-columns:minmax(0,1fr)!important}
+.edu .grid{grid-template-columns:minmax(0,1fr)}
+.langs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sk{display:none}.sklist{display:flex}.bag .ln{display:none}.bag{height:240px}
+.lan{height:380px}
+.stripes{background:repeating-linear-gradient(90deg,var(--wine) 0 40px,#6a0d22 40px 80px)}
+.ctrl .ct{display:none}
+.ph{width:min(42vw,190px)}
+}
+@media (prefers-reduced-motion:reduce){.slide,.slide.cur{transition:none;transform:none}.playing .segs .now i{animation:none}.js .slide [data-a]{opacity:1}.slide [data-a],.ln path,.stars i,.caret,.open:before,.hint i{animation:none!important;stroke-dashoffset:0!important}html{scroll-behavior:auto}}
+</style>
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="glit" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#e0337a"/><circle cx="2" cy="2" r="1.2" fill="#ff8ab8"/><circle cx="6" cy="5" r="1" fill="#ffd1e2"/><circle cx="4" cy="7" r=".7" fill="#a50e4a"/></pattern>
+<symbol id="gstar" viewBox="0 0 100 100"><path d="M50 4l13 30 32 3-24 21 7 32-28-16-28 16 7-32L5 37l32-3z" fill="url(#glit)" stroke="#fff4e8" stroke-width="3" stroke-linejoin="round"/></symbol>
+<symbol id="sbtn" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#f7a8c6"/><circle cx="50" cy="50" r="38" fill="#f48fb5"/><circle cx="50" cy="50" r="38" fill="none" stroke="#fbc6da" stroke-width="3"/><circle cx="40" cy="40" r="6" fill="#d9628f"/><circle cx="60" cy="40" r="6" fill="#d9628f"/><circle cx="40" cy="60" r="6" fill="#d9628f"/><circle cx="60" cy="60" r="6" fill="#d9628f"/><path d="M22 34a32 32 0 0 1 18-16" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/></symbol>
+</defs></svg>
+<nav class="segs" id="segs" aria-label="Slides"></nav>
+<div class="ctrl" role="group" aria-label="Portfolio controls">
+<button class="nv" id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="play" id="play" aria-pressed="false"><svg viewBox="0 0 16 16" fill="currentColor" id="pi" width="16" height="16"><path d="M4 2l10 6-10 6z"/></svg><span id="pt">Play</span></button>
+<span class="ct" id="ct">1 / 9</span>
+<button class="nv" id="next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+
+<main class="deck">
+<section class="slide wine cover" id="s-cover" data-t="Cover">
+<div class="stars" aria-hidden="true"><i style="left:8%;top:14%;font-size:22px"></i><i style="left:84%;top:18%;font-size:30px;animation-delay:-1s"></i><i style="left:70%;top:78%;font-size:18px;animation-delay:-2s"></i><i style="left:18%;top:82%;font-size:26px;animation-delay:-.5s"></i><i style="left:52%;top:10%;font-size:16px;animation-delay:-1.6s"></i></div>
+<div class="in">
+<div class="script" data-a style="--d:1">my marketing</div>
+<h1 data-a="pop" style="--d:2">Portfolio</h1>
+<div class="who">
+<span class="tag" data-a="left" style="--d:4">Vanshika Juyal</span>
+<span data-a="left" style="--d:5;font-weight:500;color:var(--blush)">Influencer marketing · Creator management · Digital marketing</span>
+</div>
+<div data-a style="margin-top:18px;--d:6"><span class="open">Open to full-time roles in marketing</span></div>
+</div>
+<svg class="deco dstar" style="right:7%;top:16%;width:clamp(70px,9vw,120px)" aria-hidden="true"><use href="#gstar"/></svg><svg class="deco dbtn" style="right:16%;bottom:14%;width:clamp(60px,7vw,96px)" aria-hidden="true"><use href="#sbtn"/></svg><svg class="deco dbtn" style="left:58%;top:12%;width:54px;animation-delay:-2s" aria-hidden="true"><use href="#sbtn"/></svg>
+<div class="hint" aria-hidden="true">press play, or use the arrows<i></i></div>
+</section>
+
+<section class="slide paper" id="s-about" data-t="About me">
+<div class="in two">
+<div>
+<div class="script" data-a style="--d:0">a little bit</div>
+<h2 class="h" data-a style="--d:1;color:var(--wine)">about me.</h2>
+<p class="lead" data-a style="--d:3;margin-top:22px">I’m an English Honours graduate from the University of Delhi (2026) with hands-on experience in influencer marketing and on-ground event execution.</p>
+<p class="lead" data-a style="--d:4">At ITC Fiama I manage creator collaborations end to end, from discovery and vetting to briefing and go-live. At Flipkart’s Glam Up Fest 2026 I worked on the ground with Confluencer, keeping teams, schedules and logistics in sync.</p>
+<p class="lead" data-a style="--d:5">I love going beyond the brief. I built websites for Fiama on my own, and alongside my internships I’m building My Creator Desk, a creator-vetting web app, with a friend.</p>
+</div>
+<div class="lan" aria-label="Illustration: a lanyard ID card with Vanshika's name and role">
+<svg viewBox="0 0 300 560">
+<g class="swing" data-a="swing" style="--d:1">
+<path d="M126 0 L140 300 M174 0 L160 300" stroke="#7a1129" stroke-width="16" fill="none"/>
+<path d="M131 0 L143 300 M169 0 L157 300" stroke="#f4c6d0" stroke-width="3" fill="none" stroke-dasharray="6 8"/>
+<rect x="134" y="292" width="32" height="34" rx="6" fill="#c9a24a"/>
+<rect x="142" y="300" width="16" height="10" rx="3" fill="#5c0a1c"/>
+<rect x="40" y="320" width="220" height="230" rx="18" fill="#ffffff" stroke="#e6cfd5" stroke-width="2"/>
+<rect x="40" y="320" width="220" height="56" rx="18" fill="#5c0a1c"/>
+<rect x="40" y="356" width="220" height="20" fill="#5c0a1c"/>
+<rect x="128" y="332" width="44" height="9" rx="4.5" fill="#fff4e8"/>
+<text x="150" y="366" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="12" fill="#f4c6d0" letter-spacing="2">MARKETING PASS</text>
+<circle cx="150" cy="424" r="34" fill="#f4c6d0"/>
+<text x="150" y="435" text-anchor="middle" font-family="Playfair Display" font-weight="700" font-size="30" fill="#5c0a1c">VJ</text>
+<text x="150" y="486" text-anchor="middle" font-family="Playfair Display" font-weight="700" font-size="21" fill="#2b0710">Vanshika Juyal</text>
+<text x="150" y="506" text-anchor="middle" font-family="DM Sans" font-size="12.5" font-weight="700" fill="#7a1129">Influencer Marketing</text>
+<g fill="#2b0710"><rect x="96" y="520" width="3" height="16"/><rect x="102" y="520" width="6" height="16"/><rect x="111" y="520" width="2" height="16"/><rect x="116" y="520" width="5" height="16"/><rect x="124" y="520" width="2" height="16"/><rect x="129" y="520" width="7" height="16"/><rect x="139" y="520" width="3" height="16"/><rect x="145" y="520" width="2" height="16"/><rect x="150" y="520" width="6" height="16"/><rect x="159" y="520" width="3" height="16"/><rect x="165" y="520" width="5" height="16"/><rect x="173" y="520" width="2" height="16"/><rect x="178" y="520" width="7" height="16"/><rect x="188" y="520" width="3" height="16"/><rect x="194" y="520" width="6" height="16"/></g>
+</g>
+<text x="232" y="300" font-size="34" fill="#7a1129" data-a="pop" style="--d:6">✦</text>
+<text x="44" y="250" font-size="22" fill="#f4a3b5" data-a="pop" style="--d:7">✦</text>
+</svg>
+</div>
+</div>
+</section>
+
+<section class="slide wine" id="s-bag" data-t="What's in my bag">
+<div class="stars" aria-hidden="true"><i style="left:6%;top:12%;font-size:18px"></i><i style="left:92%;top:84%;font-size:24px;animation-delay:-1.2s"></i></div>
+<div class="in">
+<div class="two" style="align-items:end">
+<div><div class="script" data-a style="--d:0">what’s in</div><h2 class="h" data-a style="--d:1">my bag</h2></div>
+<p class="lead" data-a style="--d:2;color:var(--blush)">Everything I carry into a campaign, from finding the right creators to making things happen on the ground.</p>
+</div>
+<div class="bag">
+<svg class="ln" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" id="lines"></svg>
+<div class="b"><svg viewBox="0 0 240 220" data-a="drop" style="--d:2;height:100%;width:auto;display:block" aria-label="Illustration of a handbag">
+<path d="M70 70 C70 10 170 10 170 70" stroke="#f4c6d0" stroke-width="12" fill="none" stroke-linecap="round"/>
+<path d="M30 70 H210 L226 200 Q227 212 214 212 H26 Q13 212 14 200 Z" fill="#fff4e8"/>
+<path d="M30 70 H210 L214 104 H26 Z" fill="#f4c6d0"/>
+<path d="M14 200 L30 70 H60 L50 212 H26 Q13 212 14 200Z" fill="#000" opacity=".06"/>
+<rect x="104" y="92" width="32" height="26" rx="6" fill="#c9a24a"/><circle cx="120" cy="105" r="5" fill="#5c0a1c"/>
+<path d="M40 150 H200" stroke="#5c0a1c" stroke-width="2" stroke-dasharray="5 6" opacity=".35"/>
+</svg></div>
+<div id="sks"></div>
+</div>
+<div class="sklist" id="sklist"></div>
+<div class="tools" data-a style="--d:12"><span>Canva</span><span>CapCut</span><span>InShot</span><span>Photography</span><span>AI tools</span><span>Prompt engineering</span></div>
+</div>
+</section>
+
+<section class="slide stripes" id="s-exp" data-t="Experience" style="padding-block:34px">
+<div class="in two" style="grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)">
+<div class="tw" data-a="drop" style="--d:0">
+<div class="sheet" id="sheet"><b>Experience</b><br><span id="typed"></span><span class="caret"></span></div>
+<svg viewBox="0 0 440 230" aria-label="Illustration of a retro typewriter" style="display:block;width:100%;position:relative;z-index:2">
+<rect x="20" y="10" width="400" height="34" rx="17" fill="#2b0710"/>
+<circle cx="20" cy="27" r="16" fill="#3d0b18"/><circle cx="420" cy="27" r="16" fill="#3d0b18"/>
+<path d="M40 50 H400 L430 200 Q432 220 412 220 H28 Q8 220 10 200 Z" fill="#7a1129"/>
+<path d="M60 50 H380 L388 90 H52 Z" fill="#5c0a1c"/>
+<rect x="180" y="62" width="80" height="14" rx="7" fill="#c9a24a"/>
+<g fill="#fff4e8" stroke="#2b0710" stroke-width="2">
+<circle cx="70" cy="118" r="11"/><circle cx="100" cy="118" r="11"/><circle cx="130" cy="118" r="11"/><circle cx="160" cy="118" r="11"/><circle cx="190" cy="118" r="11"/><circle cx="220" cy="118" r="11"/><circle cx="250" cy="118" r="11"/><circle cx="280" cy="118" r="11"/><circle cx="310" cy="118" r="11"/><circle cx="340" cy="118" r="11"/><circle cx="370" cy="118" r="11"/>
+<circle cx="85" cy="148" r="11"/><circle cx="115" cy="148" r="11"/><circle cx="145" cy="148" r="11"/><circle cx="175" cy="148" r="11"/><circle cx="205" cy="148" r="11"/><circle cx="235" cy="148" r="11"/><circle cx="265" cy="148" r="11"/><circle cx="295" cy="148" r="11"/><circle cx="325" cy="148" r="11"/><circle cx="355" cy="148" r="11"/>
+</g>
+<rect x="120" y="172" width="200" height="20" rx="10" fill="#fff4e8" stroke="#2b0710" stroke-width="2"/>
+</svg>
+</div>
+<div class="jobs">
+<article class="job" data-a="right" style="--d:3">
+<div class="ging"></div>
+<span class="when">Jun – Dec 2026</span>
+<h3>Marketing Intern, Influencer Marketing</h3>
+<div class="org">ITC Limited · Fiama</div>
+<ul>
+<li>Manage influencer collaborations for Fiama, ITC’s personal-care brand, from creator discovery and shortlisting to briefing and go-live.</li>
+<li>Vet creators for brand fit, audience relevance and content quality, and coordinate with brand teams to deliver on schedule.</li>
+<li><span class="extra">Beyond the role</span> Designed and built an interactive scent-story website for Fiama that matches visitors to a scent through a few small choices; a second site is in development.</li>
+</ul>
+</article>
+<article class="job" data-a="right" style="--d:5">
+<div class="ging"></div>
+<span class="when">2026</span>
+<h3>Event Coordinator Intern</h3>
+<div class="org">Confluencer · Flipkart Glam Up Fest 2026</div>
+<ul>
+<li>Worked on-ground at Flipkart’s Glam Up Fest 2026, coordinating event activities with the Confluencer team.</li>
+<li>Kept teams, schedules and logistics in sync and supported on-the-day execution.</li>
+</ul>
+</article>
+<article class="job" data-a="right" style="--d:7">
+<div class="ging"></div>
+<span class="when">Ongoing</span>
+<h3>Co-builder, My Creator Desk</h3>
+<div class="org">Side project · With a friend</div>
+<ul>
+<li>Alongside my internships, co-building a web app that helps brands vet Instagram creators, with trust labels, engagement checks and PDF reports.</li>
+</ul>
+</article>
+</div>
+</div>
+</section>
+
+<section class="slide paper mcd" id="s-mcd" data-t="Side project">
+<div class="in two" style="grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+<div>
+<div class="script" data-a style="--d:0;color:var(--wine2)">alongside my internships</div>
+<h2 class="h" data-a style="--d:1;color:var(--wine);font-size:clamp(50px,6vw,84px)">My Creator Desk</h2>
+<div data-a style="--d:2;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px"><span class="tag dark">Side project</span><span class="tag">With a friend</span></div>
+<p class="lead" data-a style="--d:3">I’m also building a web app that helps brands vet Instagram creators, inspired by my day-to-day work in influencer marketing.</p>
+<div class="frs"><div class="fr" data-a="left" style="--d:4"><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg></span><div><b>Handle lookup</b><small>A vetting report from any Instagram handle</small></div></div><div class="fr" data-a="left" style="--d:5"><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><b>Trust labels</b><small>A clear verdict, like a “Suspicious” flag</small></div></div><div class="fr" data-a="left" style="--d:6"><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><div><b>Engagement checks</b><small>Engagement compared with follower count</small></div></div><div class="fr" data-a="left" style="--d:7"><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-4 3-6 6-6s5.5 2 6 6M15 20c.3-3 1.8-4.5 4-4.5"/></svg></span><div><b>Team workspaces</b><small>Companies work with their team in one place</small></div></div><div class="fr" data-a="left" style="--d:8"><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/></svg></span><div><b>PDF reports</b><small>Branded reports to share with clients</small></div></div></div>
+</div>
+<div class="lap" data-a="right" style="--d:2" aria-label="Laptop showing a sample My Creator Desk vetting report">
+<div class="scrn"><div class="app">
+<div class="top">My Creator Desk <i>Workspace: xyz</i></div>
+<div class="body">
+<div class="srch"><div><span id="handle"></span><span class="caret" style="background:#1f7a74;height:13px"></span></div><b>Vet creator</b></div>
+<div class="rep" data-a="pop" style="--d:10">
+<div><div class="nm">@sample.creator</div><div style="color:#7a6656">48.2K followers</div></div>
+<span class="vd">Suspicious</span>
+<div class="bars">
+<div class="row"><span>Engagement rate</span><span class="tr"><i class="lo" style="width:14%"></i></span><span>0.4%</span></div>
+<div class="row"><span>Expected for size</span><span class="tr"><i style="width:62%"></i></span><span>2–4%</span></div>
+<div class="row"><span>Follower growth</span><span class="tr"><i class="lo" style="width:88%"></i></span><span>Spiky</span></div>
+</div>
+<span class="pdf">Download PDF report</span>
+</div>
+</div>
+</div></div>
+<div class="base"></div>
+<div class="sample">Sample report for illustration</div>
+</div>
+</div>
+</section>
+
+<section class="slide wine" id="s-brands" data-t="Where I've worked">
+<div class="in two">
+<div>
+<div class="script" data-a style="--d:0">where I’ve</div>
+<h2 class="h" data-a style="--d:1">worked</h2>
+<div class="brands" style="margin-top:28px">
+<div class="brand" data-a="left" style="--d:3"><span>01</span>ITC Fiama<em>Brand · Influencer marketing</em></div>
+<div class="brand" data-a="left" style="--d:4"><span>02</span>Confluencer<em>Flipkart Glam Up Fest 2026 · Event coordination</em></div>
+</div>
+</div>
+<svg viewBox="0 0 320 300" data-a="pop" style="--d:2;width:min(100%,380px);justify-self:center" aria-label="Illustration of a retro telephone">
+<path d="M70 120 Q60 60 160 58 Q260 60 250 120" stroke="#fff4e8" stroke-width="26" fill="none" stroke-linecap="round"/>
+<rect x="44" y="100" width="62" height="40" rx="18" fill="#fff4e8"/><rect x="214" y="100" width="62" height="40" rx="18" fill="#fff4e8"/>
+<path d="M60 160 H260 L290 270 Q292 286 276 286 H44 Q28 286 30 270 Z" fill="#f4c6d0"/>
+<circle cx="160" cy="220" r="46" fill="#fff4e8"/><circle cx="160" cy="220" r="16" fill="#7a1129"/>
+<g fill="#7a1129"><circle cx="160" cy="186" r="7"/><circle cx="186" cy="196" r="7"/><circle cx="196" cy="222" r="7"/><circle cx="184" cy="248" r="7"/><circle cx="134" cy="196" r="7"/><circle cx="124" cy="222" r="7"/><circle cx="136" cy="248" r="7"/></g>
+<path d="M276 230 C320 230 316 290 280 296" stroke="#fff4e8" stroke-width="4" fill="none"/>
+</svg>
+</div>
+</section>
+
+<section class="slide stripes" id="s-work" data-t="Work">
+<div class="in" style="text-align:center">
+<div data-a="pop" style="display:inline-block;background:var(--wine);padding:14px 28px;border-radius:18px;--d:0">
+<div class="script">things I’ve</div><h2 class="h">made</h2></div>
+<div class="phone-wrap">
+<div data-a="up" style="--d:2"><div class="ph"><div class="scr" style="background:radial-gradient(circle at 30% 22%,#6b4259 0,rgba(107,66,89,0) 58%),radial-gradient(circle at 72% 86%,#4d3c63 0,rgba(77,60,99,0) 52%),radial-gradient(circle at 50% 52%,#5f5a72 0,rgba(95,90,114,0) 40%),#221427;color:#f3dcef;align-items:center;justify-content:center;text-align:center;padding:22px 16px"><div class="nt"></div>
+<span class="bub" style="left:30%;top:9%;width:11px;height:11px"></span><span class="bub" style="left:76%;top:15%;width:15px;height:15px;animation-delay:-2s"></span><span class="bub" style="left:14%;top:74%;width:9px;height:9px;animation-delay:-4s"></span>
+<span style="position:absolute;right:12px;top:30px;width:28px;height:28px;border-radius:50%;border:1px solid #6a4a78;background:#2e1c36;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#d9c4e0" stroke-width="2" stroke-linecap="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></span>
+<div style="font-family:'Playfair Display',serif;font-weight:700;font-size:17px;line-height:1.3">Close your eyes. What does home smell like?</div>
+<div style="font-size:11px;color:#c9b7c9;margin-top:10px;line-height:1.45">A few small choices, one story that’s yours, and a scent to match it.</div>
+<div style="margin-top:14px;background:#e0729b;color:#fff;font-weight:700;font-size:12px;padding:7px 22px;border-radius:999px;box-shadow:0 4px 14px rgba(224,114,155,.45)">Begin</div>
+</div></div><div class="cap">Fiama scent-story site<small>Self-initiated · 2026</small></div></div>
+<div data-a="up" style="--d:3"><div class="ph"><div class="scr" style="background:#2b0710;color:#fff4e8;align-items:center;justify-content:center;text-align:center;padding:20px"><div class="nt"></div>
+<div style="width:64px;height:64px;border-radius:18px;background:#f4c6d0;display:grid;place-items:center;font-family:'Playfair Display',serif;font-size:26px;color:#5c0a1c;margin-bottom:12px">C</div>
+<div style="font-family:'Playfair Display',serif;font-size:24px;line-height:1">My Creator Desk</div>
+<div style="font-size:13px;color:#9ed8d2;margin-top:8px">Creator vetting web app</div>
+</div></div><div class="cap">My Creator Desk<small>Side project · With a friend</small></div></div>
+<div data-a="up" style="--d:4"><div class="ph"><div class="scr" style="background:#f4c6d0;color:#5c0a1c;padding:30px 12px 12px;gap:8px"><div class="nt"></div>
+<div style="flex:1;border-radius:14px;background:#5c0a1c;color:#fff4e8;display:grid;place-items:center;font-family:'Playfair Display',serif;font-size:26px;text-align:center;line-height:1">Event<br>poster</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div style="height:70px;border-radius:12px;background:#fff4e8;display:grid;place-items:center;font-weight:700;font-size:12px">Social post</div><div style="height:70px;border-radius:12px;background:#fff4e8;display:grid;place-items:center;font-weight:700;font-size:12px">Reel cover</div></div>
+</div></div><div class="cap">Canva designs<small>Posters · Social creatives</small></div></div>
+</div>
+</div>
+</section>
+
+<section class="slide paper edu" id="s-edu" data-t="Education">
+<div class="in">
+<div class="script" data-a style="--d:0">where I</div>
+<h2 class="h" data-a style="--d:1;color:var(--wine)">learnt it</h2>
+<div class="grid">
+<div class="card" data-a="pop" style="--d:2"><h3>BA (Hons) English</h3><div class="m">School of Open Learning, University of Delhi · 2026</div></div>
+<div class="card" data-a="pop" style="--d:3"><h3>Diploma in German</h3><div class="m">Ramjas College, University of Delhi</div></div>
+<div class="card" data-a="pop" style="--d:4"><h3>Digital Marketing</h3><div class="m">Google Cloud Skills Boost · Certified</div></div>
+</div>
+<div class="langs" id="langs"></div>
+<p data-a style="--d:9;margin-top:18px;color:#7a4452">Also: finalist at the AI HealthX Online Hackathon (2024), where I built and presented an AI-driven health solution.</p>
+</div>
+</section>
+
+<section class="slide wine end" id="s-end" data-t="Contact">
+<svg class="deco dstar" style="left:8%;top:12%;width:90px" aria-hidden="true"><use href="#gstar"/></svg><svg class="deco dbtn" style="right:8%;bottom:12%;width:84px" aria-hidden="true"><use href="#sbtn"/></svg>
+<div class="stars" aria-hidden="true"><i style="left:10%;top:20%;font-size:26px"></i><i style="left:86%;top:26%;font-size:20px;animation-delay:-1s"></i><i style="left:76%;top:80%;font-size:28px;animation-delay:-2s"></i><i style="left:20%;top:76%;font-size:16px;animation-delay:-.4s"></i></div>
+<div class="in">
+<div class="script" data-a style="--d:0">let’s work together</div>
+<h2 data-a="pop" style="--d:1">Thank you</h2>
+<div data-a style="--d:3"><a class="mail" href="mailto:vanshikajuyal06@gmail.com">vanshikajuyal06@gmail.com</a></div>
+<p data-a style="--d:4;margin:8px auto 18px;color:var(--blush)">+91 92110 24790 · New Delhi, India</p>
+<div data-a style="--d:5"><span class="open">Open to full-time roles in marketing</span></div>
+</div>
+</section>
+</main>
+
+<script>
+{
+const skills=[["Influencer marketing",14,18],["Creator management",82,16],["Campaign coordination",9,52],["On-ground events",86,50],["Creative design",16,88],["Website building",80,88],["Social media strategy",50,6]];
+const ln=document.getElementById("lines");
+ln.innerHTML=skills.map(([t,x,y],i)=>`<path d="M50 52 L${x} ${y}" pathLength="100" stroke="#f4c6d0" stroke-width=".35" fill="none" style="--d:${4+i}"/>`).join("");
+document.getElementById("sks").innerHTML=skills.map(([t,x,y],i)=>`<span class="sk" data-a="pop" style="left:${x}%;top:${y}%;--d:${5+i}">${t}</span>`).join("");
+document.getElementById("sklist").innerHTML=skills.map(([t],i)=>`<span data-a="pop" style="--d:${3+i}">${t}</span>`).join("");
+const L=[["English",5,"Fluent"],["Hindi",5,"Native"],["German",3,"Intermediate"],["Korean",1,"Familiar"]];
+document.getElementById("langs").innerHTML=L.map(([n,v,l],i)=>`<div class="lg" data-a="up" style="--d:${5+i}"><b>${n}</b><div class="dots">${[1,2,3,4,5].map(k=>`<i class="${k>v?"e":""}"></i>`).join("")}</div><small>${l}</small></div>`).join("");
+const slides=[...document.querySelectorAll(".slide")];
+const N=slides.length;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const segs=document.getElementById("segs");
+segs.innerHTML=slides.map((s,i)=>`<button aria-label="Go to slide ${i+1}: ${s.dataset.t}"><span><i></i></span></button>`).join("");
+const segB=[...segs.children];
+const ct=document.getElementById("ct"),prevB=document.getElementById("prev"),nextB=document.getElementById("next");
+const typedEl=document.getElementById("typed");
+const typeText="ITC Fiama\nFlipkart Glam Up Fest\nMy Creator Desk";
+let typing=null;
+function type(){clearInterval(typing);typedEl.textContent="";if(reduce){typedEl.innerText=typeText;return}let i=0;typing=setInterval(()=>{i++;typedEl.innerText=typeText.slice(0,i);if(i>=typeText.length)clearInterval(typing)},45)}
+const hEl=document.getElementById("handle");let hT=null;
+function typeHandle(){clearInterval(hT);const t="@sample.creator";hEl.textContent="";if(reduce){hEl.textContent=t;return}let i=0;hT=setInterval(()=>{i++;hEl.textContent=t.slice(0,i);if(i>=t.length)clearInterval(hT)},90)}
+let cur=-1,timer=null,playing=false;
+const durOf=s=>(s.id==="s-exp"||s.id==="s-mcd"||s.id==="s-bag")?7600:5600;
+function show(i){
+  i=Math.max(0,Math.min(N-1,i));
+  if(i===cur)return;
+  const old=slides[cur];
+  if(old){old.classList.remove("cur","on");if(!reduce)old.classList.toggle("past",i>cur)}
+  const s=slides[i];
+  s.classList.remove("past");s.scrollTop=0;
+  void s.offsetWidth;
+  s.classList.add("cur","on");
+  cur=i;
+  segB.forEach((b,k)=>{b.classList.toggle("done",k<i);b.classList.remove("now")});
+  void segs.offsetWidth;segB[i].classList.add("now");segB[i].style.setProperty("--dur",durOf(s)+"ms");
+  segB.forEach((b,k)=>b.toggleAttribute("aria-current",k===i));
+  ct.textContent=(i+1)+" / "+N;
+  prevB.disabled=i===0;nextB.disabled=i===N-1&&!playing;
+  document.body.classList.toggle("lt",s.classList.contains("paper"));
+  if(s.id==="s-exp")type();
+  if(s.id==="s-mcd")typeHandle();
+  if(playing){clearTimeout(timer);timer=setTimeout(()=>{if(cur>=N-1)stop();else show(cur+1)},durOf(s))}
+}
+const pb=document.getElementById("play"),pt=document.getElementById("pt"),pi=document.getElementById("pi");
+function stop(){playing=false;clearTimeout(timer);document.body.classList.remove("playing");pb.setAttribute("aria-pressed","false");pt.textContent="Play";pi.innerHTML='<path d="M4 2l10 6-10 6z"/>';nextB.disabled=cur===N-1}
+function play(){playing=true;document.body.classList.add("playing");pb.setAttribute("aria-pressed","true");pt.textContent="Pause";pi.innerHTML='<rect x="3" y="2" width="4" height="12"/><rect x="9" y="2" width="4" height="12"/>';const start=cur>=N-1?0:cur;cur=-1;show(start)}
+pb.addEventListener("click",()=>playing?stop():play());
+const user=f=>{if(playing)stop();f()};
+prevB.addEventListener("click",()=>user(()=>show(cur-1)));
+nextB.addEventListener("click",()=>user(()=>show(cur+1)));
+segB.forEach((b,k)=>b.addEventListener("click",()=>user(()=>show(k))));
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;
+  if(["ArrowRight","ArrowDown","PageDown"].includes(e.key)){e.preventDefault();user(()=>show(cur+1))}
+  else if(["ArrowLeft","ArrowUp","PageUp"].includes(e.key)){e.preventDefault();user(()=>show(cur-1))}});
+let lastWheel=0;
+document.addEventListener("wheel",e=>{const s=slides[cur];const dy=e.deltaY;if(Math.abs(dy)<12)return;
+  const atEnd=s.scrollTop+s.clientHeight>=s.scrollHeight-2,atTop=s.scrollTop<=1;
+  if((dy>0&&!atEnd)||(dy<0&&!atTop))return;
+  const now=Date.now();if(now-lastWheel<900)return;lastWheel=now;user(()=>show(cur+(dy>0?1:-1)))},{passive:true});
+let tx=0,ty=0,tt=0;
+document.addEventListener("touchstart",e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+document.addEventListener("touchend",e=>{const t=e.changedTouches[0];const dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3&&Date.now()-tt<700)user(()=>show(cur+(dx<0?1:-1)))},{passive:true});
+const deck=document.querySelector(".deck");
+const pin=()=>{if(deck.scrollLeft||deck.scrollTop){deck.scrollLeft=0;deck.scrollTop=0}};
+deck.addEventListener("scroll",pin);addEventListener("load",pin);addEventListener("hashchange",()=>{pin();const k=slides.findIndex(s=>"#"+s.id===location.hash);if(k>=0)show(k)});
+const start=Math.max(0,slides.findIndex(s=>"#"+s.id===location.hash));
+show(start);
+pin();
+}
+</script>
+</body>
+</html>
